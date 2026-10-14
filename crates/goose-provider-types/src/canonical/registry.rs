@@ -1,5 +1,6 @@
 use super::CanonicalModel;
 use anyhow::{bail, Context, Result};
+#[cfg(not(target_arch = "wasm32"))]
 use futures::StreamExt;
 use once_cell::sync::Lazy;
 use reqwest::header::{ETAG, IF_NONE_MATCH};
@@ -184,15 +185,27 @@ pub async fn fetch_remote_catalog(url: &str, cache_dir: &Path) -> Result<Option<
         .get(ETAG)
         .and_then(|value| value.to_str().ok())
         .map(str::to_owned);
-    let mut body = Vec::new();
-    let mut stream = response.bytes_stream();
-    while let Some(chunk) = stream.next().await {
-        let chunk = chunk?;
-        if body.len() + chunk.len() > MAX_CATALOG_BYTES {
+    #[cfg(not(target_arch = "wasm32"))]
+    let body = {
+        let mut body = Vec::new();
+        let mut stream = response.bytes_stream();
+        while let Some(chunk) = stream.next().await {
+            let chunk = chunk?;
+            if body.len() + chunk.len() > MAX_CATALOG_BYTES {
+                bail!("remote canonical model catalog exceeds size limit");
+            }
+            body.extend_from_slice(&chunk);
+        }
+        body
+    };
+    #[cfg(target_arch = "wasm32")]
+    let body = {
+        let body = response.bytes().await?;
+        if body.len() > MAX_CATALOG_BYTES {
             bail!("remote canonical model catalog exceeds size limit");
         }
-        body.extend_from_slice(&chunk);
-    }
+        body.to_vec()
+    };
     Ok(Some(RemoteCatalog { body, etag }))
 }
 
