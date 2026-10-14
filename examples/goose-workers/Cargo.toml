@@ -1,0 +1,49 @@
+[package]
+name = "goose-workers"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+description = "goose's agent loop (the GDK) in a Cloudflare Durable Object, with durable steering"
+
+# Its own workspace: an example beside goose, not a member of goose's.
+[workspace]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+goose-agent = { path = "../../crates/goose-agent" }
+# The bundled model catalog stays out (#12659): 4.4 MB of WASM this does not use.
+goose-provider-types = { path = "../../crates/goose-provider-types", default-features = false }
+anyhow = "1"
+async-trait = "0.1"
+futures = { version = "0.3", default-features = false, features = ["std"] }
+rmcp = { version = "3.4.1", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+tokio = { version = "1", default-features = false, features = ["sync"] }
+tokio-util = { version = "0.7", default-features = false }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+worker = "=0.8.5"
+worker-sys = "=0.8.5"
+wasm-bindgen = "=0.2.128"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+getrandom = { version = "0.4", features = ["wasm_js"] }
+sha2 = "0.10"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+rusqlite = { version = "0.37", features = ["bundled"] }
+tokio = { version = "1", features = ["rt", "macros", "time"] }
+reqwest = { version = "0.13", default-features = false, features = ["json"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = ["-Os"]
