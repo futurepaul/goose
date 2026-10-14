@@ -21,7 +21,7 @@ use goose_provider_types::errors::ProviderError;
 use goose_provider_types::model::ModelConfig;
 use goose_workers::demo::{fake, toys};
 use goose_workers::glue::provider::{ChatTransport, OpenAiChat};
-use goose_workers::glue::sql::{Row, Sql, Val};
+use goose_workers::glue::sql::{is_write, Row, Sql, Val};
 use goose_workers::glue::steer::{self, Queued, SteerQueue};
 use goose_workers::glue::store::{Clock, NoChanges, Session, Store, StoreQueue, TurnStatus};
 use goose_workers::glue::tools::{Crash, HostTool, ToolOutput};
@@ -45,11 +45,6 @@ struct Faults {
 struct FaultySql {
     conn: Mutex<rusqlite::Connection>,
     faults: Mutex<Faults>,
-}
-
-fn is_write(sql: &str) -> bool {
-    let head = sql.trim_start().get(..6).unwrap_or("").to_ascii_uppercase();
-    matches!(head.as_str(), "INSERT" | "UPDATE" | "DELETE" | "CREATE")
 }
 
 impl FaultySql {

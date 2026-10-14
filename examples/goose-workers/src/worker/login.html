@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>goose in a Durable Object</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 34rem; margin: 4rem auto; padding: 0 1rem; color: #1d1d1f; }
+  h1 { font-size: 1.4rem; }
+  input { font: inherit; padding: .5rem; width: 100%; box-sizing: border-box; margin: .5rem 0; }
+  button { font: inherit; padding: .5rem 1rem; }
+  .error { color: #b00020; }
+  .muted { color: #666; }
+</style>
+</head>
+<body>
+<h1>goose in a Durable Object: durable steering</h1>
+<p class="muted">goose's agent loop (the GDK), compiled to WebAssembly, running in a Cloudflare Durable Object. This demo is behind a passphrase.</p>
+<!--error-->
+<form method="post" action="/login">
+  <label for="passphrase">Passphrase</label>
+  <input id="passphrase" name="passphrase" type="password" autocomplete="current-password" autofocus required>
+  <button type="submit">Sign in</button>
+</form>
+</body>
+</html>

@@ -92,3 +92,9 @@ pub fn one(rows: Vec<Row>) -> Result<Row> {
         (Some(_), Some(_)) => Err(anyhow!("expected one row, got several")),
     }
 }
+
+/// Whether a statement writes: what fault injection counts.
+pub fn is_write(sql: &str) -> bool {
+    let head = sql.trim_start().get(..6).unwrap_or("").to_ascii_uppercase();
+    matches!(head.as_str(), "INSERT" | "UPDATE" | "DELETE" | "CREATE")
+}

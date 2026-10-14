@@ -8,6 +8,10 @@
 //! - `worker` (wasm32 only): the Worker, the conversation Durable Object and
 //!   the daily model-call counter.
 
+// goose's API takes `Arc`s on every target; on wasm32 (one thread) the
+// values in them are not `Send`, by design (goose's `MaybeSend`).
+#![cfg_attr(target_arch = "wasm32", allow(clippy::arc_with_non_send_sync))]
+
 pub mod demo;
 pub mod glue;
 

@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "wrangler, pinned: `npm ci`, then run it on Node v24.21.0 (README.md).",
+  "devDependencies": {
+    "wrangler": "4.145.0"
+  }
+}

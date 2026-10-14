@@ -1,0 +1,16 @@
+{
+  // `wrangler dev` and the local test: the scripted model, no AI binding,
+  // no account. The passphrase comes from .dev.vars (not committed).
+  "name": "goose-steer-local",
+  "main": "build/index.js",
+  "compatibility_date": "2026-09-01",
+  "build": { "command": "worker-build --release" },
+  "vars": { "MODEL": "fake", "FAKE_MODEL_DELAY_MS": "1500", "DAILY_MODEL_CALLS": "1000", "DEBUG_FAULTS": "1" },
+  "durable_objects": {
+    "bindings": [
+      { "name": "CONVERSATION", "class_name": "Conversation" },
+      { "name": "BUDGET", "class_name": "Budget" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Conversation", "Budget"] }]
+}

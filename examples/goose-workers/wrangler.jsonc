@@ -1,0 +1,19 @@
+{
+  // The deployed demo: Workers AI through the AI binding (no secrets but
+  // the passphrase, set with `wrangler secret put PASSPHRASE`).
+  "name": "goose-steer",
+  "main": "build/index.js",
+  "compatibility_date": "2026-09-01",
+  "workers_dev": true,
+  "build": { "command": "worker-build --release" },
+  "ai": { "binding": "AI" },
+  "vars": { "MODEL": "workers-ai", "DAILY_MODEL_CALLS": "300" },
+  "durable_objects": {
+    "bindings": [
+      { "name": "CONVERSATION", "class_name": "Conversation" },
+      { "name": "BUDGET", "class_name": "Budget" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Conversation", "Budget"] }],
+  "observability": { "enabled": true }
+}
